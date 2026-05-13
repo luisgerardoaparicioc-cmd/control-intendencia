@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Control de Intendencia</title>
+
+  <!-- Librería para generar PDF -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: #f4f8ff;
+      color: #0b1f3a;
+    }
+
+    header {
+      background: #003b8e;
+      color: white;
+      text-align: center;
+      padding: 25px 15px;
+      border-bottom: 6px solid #d90429;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 23px;
+      font-weight: bold;
+    }
+
+    header h2 {
+      margin: 8px 0;
+      font-size: 28px;
+      font-weight: bold;
+    }
+
+    header h3 {
+      margin: 10px 0 0;
+      font-size: 22px;
+      background: white;
+      color: #d90429;
+      padding: 10px;
+      border-radius: 12px;
+      font-weight: bold;
+    }
+
+    main {
+      padding: 15px;
+      max-width: 650px;
+      margin: auto;
+    }
+
+    .card {
+      background: white;
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 18px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+      border-top: 5px solid #003b8e;
+    }
+
+    h4 {
+      color: #003b8e;
+      font-size: 20px;
+      margin-top: 0;
+      border-bottom: 2px solid #d90429;
+      padding-bottom: 8px;
+    }
+
+    label {
+      display: block;
+      margin-top: 12px;
+      font-weight: bold;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 12px;
+      margin-top: 6px;
+      border: 2px solid #003b8e;
+      border-radius: 10px;
+      font-size: 16px;
+    }
+
+    textarea {
+      min-height: 100px;
+      resize: vertical;
+    }
+
+    button {
+      width: 100%;
+      padding: 14px;
+      margin-top: 15px;
+      border: none;
+      border-radius: 12px;
+      background: #d90429;
+      color: white;
+      font-size: 17px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #a8001f;
+    }
+
+    .btn-secundario {
+      background: #003b8e;
+    }
+
+    .btn-secundario:hover {
+      background: #002760;
+    }
+
+    .checkbox-area {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #eef4ff;
+      margin: 7px 0;
+      padding: 10px;
+      border-radius: 8px;
+      border-left: 4px solid #003b8e;
+      font-size: 15px;
+    }
+
+    .checkbox-area input {
+      width: auto;
+      margin: 0;
+      transform: scale(1.3);
+    }
+
+    .tabla-areas {
+      margin-top: 10px;
+    }
+
+    .encabezado-areas {
+      display: grid;
+      grid-template-columns: 1.5fr 0.7fr 0.8fr;
+      gap: 6px;
+      background: #003b8e;
+      color: white;
+      font-weight: bold;
+      padding: 8px;
+      border-radius: 10px;
+      font-size: 13px;
+      text-align: center;
+    }
+
+    .fila-area {
+      display: grid;
+      grid-template-columns: 1.5fr 0.7fr 0.8fr;
+      gap: 6px;
+      align-items: center;
+      background: #eef4ff;
+      margin-top: 8px;
+      padding: 8px;
+      border-radius: 10px;
+      border-left: 4px solid #003b8e;
+      font-size: 14px;
+    }
+
+    .nombre-area {
+      font-weight: bold;
+      color: #0b1f3a;
+    }
+
+    .mini-check {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 4px;
+      margin: 0;
+      font-size: 13px;
+      font-weight: bold;
+    }
+
+    .mini-check input {
+      width: auto;
+      margin: 0;
+      transform: scale(1.2);
+    }
+
+    .select-observacion {
+      grid-column: 1 / 4;
+      display: none;
+      margin-top: 8px;
+      border: 2px solid #d90429;
+      background: white;
+    }
+
+    .oculto {
+      display: none;
+    }
+
+    .mensaje {
+      padding: 12px;
+      border-radius: 10px;
+      margin-top: 12px;
+      font-weight: bold;
+      text-align: center;
+    }
+
+    .correcto {
+      background: #e5ffe5;
+      color: #0b6b0b;
+      border: 2px solid #0b6b0b;
+    }
+
+    .error {
+      background: #ffe5e5;
+      color: #a00000;
+      border: 2px solid #a00000;
+    }
+
+    .resumen {
+      background: #eef4ff;
+      padding: 12px;
+      border-radius: 10px;
+      margin-top: 12px;
+      line-height: 1.5;
+      border-left: 5px solid #003b8e;
+    }
+
+    .nota {
+      background: #fff4f4;
+      color: #8a0018;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid #d90429;
+      font-size: 14px;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <h1>Escuela Secundaria General</h1>
+    <h2>José María Mata</h2>
+    <h3>Control de Intendencia</h3>
+  </header>
+
+  <main>
+
+    <section class="card" id="pantallaInicio">
+      <h4>Menú principal</h4>
+
+      <button onclick="mostrarRegistro()">Registrar responsable</button>
+      <button class="btn-secundario" onclick="mostrarAcceso()">Ingresar al sistema</button>
+
+      <div class="nota">
+        Esta versión todavía no está conectada a Google Sheets.
+        Guarda los datos de prueba en el celular o navegador usando almacenamiento local.
+      </div>
+    </section>
+
+    <section class="card oculto" id="pantallaRegistro">
+      <h4>Registro de responsable</h4>
+
+      <label>Nombre completo:</label>
+      <input type="text" id="nombreRegistro" placeholder="Escriba el nombre completo">
+
+      <label>Contraseña o clave de acceso:</label>
+      <input type="password" id="claveRegistro" placeholder="Escriba una contraseña">
+
+      <label>Turno:</label>
+      <select id="turnoRegistro">
+        <option value="">Seleccione el turno</option>
+        <option value="Matutino">Matutino</option>
+        <option value="Vespertino">Vespertino</option>
+      </select>
+
+      <label>Seleccione las áreas bajo su responsabilidad:</label>
+      <div id="listaAreasRegistro"></div>
+
+      <button onclick="guardarResponsable()">Guardar responsable</button>
+      <button class="btn-secundario" onclick="volverInicio()">Volver al inicio</button>
+
+      <div id="mensajeRegistro"></div>
+    </section>
+
+    <section class="card oculto" id="pantallaAcceso">
+      <h4>Ingreso al sistema</h4>
+
+      <label>Seleccione su nombre:</label>
+      <select id="nombreAcceso">
+        <option value="">Seleccione un responsable</option>
+      </select>
+
+      <label>Contraseña:</label>
+      <input type="password" id="claveAcceso" placeholder="Escriba su contraseña">
+
+      <button onclick="ingresarSistema()">Entrar</button>
+      <button class="btn-secundario" onclick="volverInicio()">Volver al inicio</button>
+
+      <div id="mensajeAcceso"></div>
+    </section>
+
+    <section class="card oculto" id="pantallaReporte">
+      <h4>Reporte diario de aseo</h4>
+
+      <div class="resumen" id="datosResponsable"></div>
+
+      <label>Marque las áreas donde ya se realizó el aseo:</label>
+
+      <div class="tabla-areas">
+        <div class="encabezado-areas">
+          <div>Área</div>
+          <div>Aseo realizado</div>
+          <div>Observación</div>
+        </div>
+
+        <div id="listaAreasReporte"></div>
+      </div>
+
+      <label>Observaciones generales, desperfectos o notas importantes:</label>
+      <textarea id="observaciones" placeholder="Escriba aquí alguna observación general, desperfecto, falta de material o situación importante."></textarea>
+
+      <button onclick="enviarReporte()">Enviar reporte y descargar PDF</button>
+      <button class="btn-secundario" onclick="cerrarSesion()">Cerrar sesión</button>
+
+      <div id="mensajeReporte"></div>
+    </section>
+
+  </main>
+
+  <script>
+    const areas = [
+      "Área de palapas",
+      "Área de Secretarías de la Dirección",
+      "Áreas verdes",
+      "Aula de 1° A",
+      "Aula de 1° B",
+      "Aula de 1° C",
+      "Aula de 1° D",
+      "Aula de 1° E",
+      "Aula de 1° F",
+      "Aula de 1° G",
+      "Aula de 1° H",
+      "Aula de 1° I",
+      "Aula de 1° J",
+      "Aula de 1° K",
+      "Aula de 1° L",
+      "Aula de 2° A",
+      "Aula de 2° B",
+      "Aula de 2° C",
+      "Aula de 2° D",
+      "Aula de 2° E",
+      "Aula de 2° F",
+      "Aula de 2° G",
+      "Aula de 2° H",
+      "Aula de 2° I",
+      "Aula de 2° J",
+      "Aula de 2° K",
+      "Aula de 2° L",
+      "Aula de 3° A",
+      "Aula de 3° B",
+      "Aula de 3° C",
+      "Aula de 3° D",
+      "Aula de 3° E",
+      "Aula de 3° F",
+      "Aula de 3° G",
+      "Aula de 3° H",
+      "Aula de 3° I",
+      "Aula de 3° J",
+      "Aula de 3° K",
+      "Aula de 3° L",
+      "Aula de Inglés",
+      "Baños de primer grado para niñas",
+      "Baños de primer grado para niños",
+      "Baños de segundo grado para niñas",
+      "Baños de segundo grado para niños",
+      "Baños de tercer grado para niñas",
+      "Baños de tercer grado para niños",
+      "Biblioteca",
+      "Bodega de primer grado",
+      "Cancha de primer grado",
+      "Cancha techada",
+      "Contraloría",
+      "Dirección",
+      "Estacionamiento",
+      "Laboratorio de Física",
+      "Laboratorio de Química",
+      "Pasillos de primer grado",
+      "Pasillos de segundo grado",
+      "Pasillos de tercer grado",
+      "Prefectura",
+      "Sala de Artes",
+      "Sala de conferencias",
+      "Sala de Maestros",
+      "Sala de Medios",
+      "Subdirección Matutina",
+      "Subdirección Vespertina",
+      "Taller de Carpintería",
+      "Taller de Cocina",
+      "Taller de Corte y Confección",
+      "Taller de Electricidad",
+      "Taller de Estructuras Metálicas",
+      "Taller de Informática",
+      "Taller de Ofimática",
+      "Trabajo Social"
+    ];
+
+    const opcionesObservacion = [
+      "Área sin aseo",
+      "Luces, ventiladores o aire acondicionado encendido",
+      "Mobiliario roto",
+      "Falta mobiliario",
+      "No hay luz eléctrica",
+      "Cristales rotos",
+      "Malos olores",
+      "Piso sucio",
+      "Área con daños en la estructura",
+      "Equipo eléctrico dañado",
+      "Mobiliario vandalizado",
+      "Mobiliario de otra área",
+      "No se tuvo acceso al área",
+      "Se pidió permiso para no hacer el área"
+    ];
+
+    let responsableActual = null;
+
+    function ocultarTodo() {
+      document.getElementById("pantallaInicio").classList.add("oculto");
+      document.getElementById("pantallaRegistro").classList.add("oculto");
+      document.getElementById("pantallaAcceso").classList.add("oculto");
+      document.getElementById("pantallaReporte").classList.add("oculto");
+    }
+
+    function volverInicio() {
+      ocultarTodo();
+      limpiarMensajes();
+      document.getElementById("pantallaInicio").classList.remove("oculto");
+    }
+
+    function mostrarRegistro() {
+      ocultarTodo();
+      limpiarMensajes();
+      document.getElementById("pantallaRegistro").classList.remove("oculto");
+      cargarAreasRegistro();
+    }
+
+    function mostrarAcceso() {
+      ocultarTodo();
+      limpiarMensajes();
+      document.getElementById("pantallaAcceso").classList.remove("oculto");
+      cargarResponsables();
+    }
+
+    function limpiarMensajes() {
+      document.getElementById("mensajeRegistro").innerHTML = "";
+      document.getElementById("mensajeAcceso").innerHTML = "";
+      document.getElementById("mensajeReporte").innerHTML = "";
+    }
+
+    function cargarAreasRegistro() {
+      const contenedor = document.getElementById("listaAreasRegistro");
+      contenedor.innerHTML = "";
+
+      areas.forEach((area, index) => {
+        contenedor.innerHTML += `
+          <div class="checkbox-area">
+            <input type="checkbox" id="areaRegistro${index}" value="${area}">
+            <span>${area}</span>
+          </div>
+        `;
+      });
+    }
+
+    function guardarResponsable() {
+      const nombre = document.getElementById("nombreRegistro").value.trim();
+      const clave = document.getElementById("claveRegistro").value.trim();
+      const turno = document.getElementById("turnoRegistro").value;
+
+      const areasSeleccionadas = [];
+
+      areas.forEach((area, index) => {
+        const check = document.getElementById(`areaRegistro${index}`);
+
+        if (check && check.checked) {
+          areasSeleccionadas.push(area);
+        }
+      });
+
+      if (nombre === "" || clave === "" || turno === "" || areasSeleccionadas.length === 0) {
+        document.getElementById("mensajeRegistro").innerHTML =
+          `<div class="mensaje error">Complete todos los datos y seleccione al menos un área.</div>`;
+        return;
+      }
+
+      let responsables = JSON.parse(localStorage.getItem("responsables")) || [];
+
+      const existe = responsables.some(responsable =>
+        responsable.nombre.toLowerCase() === nombre.toLowerCase()
+      );
+
+      if (existe) {
+        document.getElementById("mensajeRegistro").innerHTML =
+          `<div class="mensaje error">Ese responsable ya está registrado.</div>`;
+        return;
+      }
+
+      responsables.push({
+        nombre: nombre,
+        clave: clave,
+        turno: turno,
+        areas: areasSeleccionadas
+      });
+
+      localStorage.setItem("responsables", JSON.stringify(responsables));
+
+      document.getElementById("mensajeRegistro").innerHTML =
+        `<div class="mensaje correcto">Responsable registrado correctamente.</div>`;
+
+      document.getElementById("nombreRegistro").value = "";
+      document.getElementById("claveRegistro").value = "";
+      document.getElementById("turnoRegistro").value = "";
+
+      cargarAreasRegistro();
+    }
+
+    function cargarResponsables() {
+      const select = document.getElementById("nombreAcceso");
+      select.innerHTML = `<option value="">Seleccione un responsable</option>`;
+
+      let responsables = JSON.parse(localStorage.getItem("responsables")) || [];
+
+      responsables.forEach((responsable, index) => {
+        select.innerHTML += `<option value="${index}">${responsable.nombre}</option>`;
+      });
+    }
+
+    function ingresarSistema() {
+      const indice = document.getElementById("nombreAcceso").value;
+      const clave = document.getElementById("claveAcceso").value.trim();
+
+      let responsables = JSON.parse(localStorage.getItem("responsables")) || [];
+
+      if (indice === "" || clave === "") {
+        document.getElementById("mensajeAcceso").innerHTML =
+          `<div class="mensaje error">Seleccione su nombre y escriba su contraseña.</div>`;
+        return;
+      }
+
+      const responsable = responsables[indice];
+
+      if (!responsable) {
+        document.getElementById("mensajeAcceso").innerHTML =
+          `<div class="mensaje error">No se encontró el responsable seleccionado.</div>`;
+        return;
+      }
+
+      if (responsable.clave !== clave) {
+        document.getElementById("mensajeAcceso").innerHTML =
+          `<div class="mensaje error">Contraseña incorrecta.</div>`;
+        return;
+      }
+
+      responsableActual = responsable;
+      mostrarReporte();
+    }
+
+    function mostrarReporte() {
+      ocultarTodo();
+      limpiarMensajes();
+
+      document.getElementById("pantallaReporte").classList.remove("oculto");
+
+      const fecha = new Date();
+      const fechaTexto = fecha.toLocaleDateString("es-MX");
+      const horaTexto = fecha.toLocaleTimeString("es-MX");
+
+      document.getElementById("datosResponsable").innerHTML = `
+        <strong>Responsable:</strong> ${responsableActual.nombre}<br>
+        <strong>Turno:</strong> ${responsableActual.turno}<br>
+        <strong>Fecha:</strong> ${fechaTexto}<br>
+        <strong>Hora:</strong> ${horaTexto}
+      `;
+
+      const contenedor = document.getElementById("listaAreasReporte");
+      contenedor.innerHTML = "";
+
+      responsableActual.areas.forEach((area, index) => {
+        let opcionesHTML = `<option value="">Seleccione una observación</option>`;
+
+        opcionesObservacion.forEach(opcion => {
+          opcionesHTML += `<option value="${opcion}">${opcion}</option>`;
+        });
+
+        contenedor.innerHTML += `
+          <div class="fila-area">
+            <div class="nombre-area">${area}</div>
+
+            <label class="mini-check">
+              <input type="checkbox" id="areaReporte${index}" value="${area}">
+              Sí
+            </label>
+
+            <label class="mini-check">
+              <input type="checkbox" id="obsCheck${index}" onchange="mostrarSelectObservacion(${index})">
+              Sí
+            </label>
+
+            <select id="obsSelect${index}" class="select-observacion" disabled>
+              ${opcionesHTML}
+            </select>
+          </div>
+        `;
+      });
+    }
+
+    function mostrarSelectObservacion(index) {
+      const check = document.getElementById(`obsCheck${index}`);
+      const select = document.getElementById(`obsSelect${index}`);
+
+      if (check.checked) {
+        select.style.display = "block";
+        select.disabled = false;
+      } else {
+        select.style.display = "none";
+        select.disabled = true;
+        select.value = "";
+      }
+    }
+
+    function enviarReporte() {
+      if (!responsableActual) {
+        return;
+      }
+
+      const areasAseadas = [];
+      const areasNoAseadas = [];
+      const observacionesPorArea = [];
+
+      for (let index = 0; index < responsableActual.areas.length; index++) {
+        const area = responsableActual.areas[index];
+
+        const checkAseo = document.getElementById(`areaReporte${index}`);
+        const checkObs = document.getElementById(`obsCheck${index}`);
+        const selectObs = document.getElementById(`obsSelect${index}`);
+
+        if (checkAseo && checkAseo.checked) {
+          areasAseadas.push(area);
+        } else {
+          areasNoAseadas.push(area);
+        }
+
+        if (checkObs && checkObs.checked) {
+          if (selectObs.value === "") {
+            document.getElementById("mensajeReporte").innerHTML =
+              `<div class="mensaje error">Seleccionó que existe una observación en "${area}", pero falta elegir el tipo de observación.</div>`;
+            return;
+          }
+
+          observacionesPorArea.push({
+            area: area,
+            observacion: selectObs.value
+          });
+        }
+      }
+
+      const observacionesGenerales = document.getElementById("observaciones").value.trim();
+
+      const fecha = new Date();
+      const fechaTexto = fecha.toLocaleDateString("es-MX");
+      const horaTexto = fecha.toLocaleTimeString("es-MX");
+
+      const reporte = {
+        fecha: fechaTexto,
+        hora: horaTexto,
+        nombre: responsableActual.nombre,
+        turno: responsableActual.turno,
+        areasAseadas: areasAseadas,
+        areasNoAseadas: areasNoAseadas,
+        observacionesPorArea: observacionesPorArea,
+        observacionesGenerales: observacionesGenerales
+      };
+
+      let reportes = JSON.parse(localStorage.getItem("reportes")) || [];
+      reportes.push(reporte);
+      localStorage.setItem("reportes", JSON.stringify(reportes));
+
+      document.getElementById("mensajeReporte").innerHTML = `
+        <div class="mensaje correcto">
+          Reporte registrado correctamente. El PDF se descargará automáticamente.
+        </div>
+
+        <div class="resumen">
+          <strong>Fecha:</strong> ${fechaTexto}<br>
+          <strong>Hora:</strong> ${horaTexto}<br>
+          <strong>Responsable:</strong> ${responsableActual.nombre}<br>
+          <strong>Turno:</strong> ${responsableActual.turno}<br><br>
+
+          <strong>Áreas aseadas:</strong><br>
+          ${areasAseadas.length > 0 ? areasAseadas.join(", ") : "Ninguna"}<br><br>
+
+          <strong>Áreas no aseadas:</strong><br>
+          ${areasNoAseadas.length > 0 ? areasNoAseadas.join(", ") : "Ninguna"}<br><br>
+
+          <strong>Observaciones por área:</strong><br>
+          ${observacionesPorArea.length > 0
+            ? observacionesPorArea.map(o => `${o.area}: ${o.observacion}`).join("<br>")
+            : "Sin observaciones por área"}<br><br>
+
+          <strong>Observaciones generales:</strong><br>
+          ${observacionesGenerales || "Sin observaciones generales"}
+        </div>
+      `;
+
+      generarPDF(reporte);
+      document.getElementById("observaciones").value = "";
+    }
+
+    function generarPDF(reporte) {
+      if (!window.jspdf) {
+        alert("No se pudo generar el PDF porque no cargó la librería jsPDF. Revise la conexión a internet.");
+        return;
+      }
+
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF("p", "mm", "letter");
+
+      const pageWidth = doc.internal.pageSize.getWidth();
+      const pageHeight = doc.internal.pageSize.getHeight();
+
+      const marginLeft = 15;
+      const marginRight = 15;
+      const maxWidth = pageWidth - marginLeft - marginRight;
+
+      let y = 18;
+
+      function verificarPagina(espacioNecesario = 10) {
+        if (y + espacioNecesario > pageHeight - 20) {
+          doc.addPage();
+          y = 18;
+        }
+      }
+
+      function textoCentrado(texto, yPos, size, color, bold = false) {
+        doc.setFont("helvetica", bold ? "bold" : "normal");
+        doc.setFontSize(size);
+        doc.setTextColor(color[0], color[1], color[2]);
+        doc.text(texto, pageWidth / 2, yPos, { align: "center" });
+      }
+
+      function agregarTituloSeccion(titulo) {
+        verificarPagina(15);
+        y += 5;
+        doc.setFillColor(0, 59, 142);
+        doc.rect(marginLeft, y, maxWidth, 8, "F");
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(11);
+        doc.setTextColor(255, 255, 255);
+        doc.text(titulo, marginLeft + 3, y + 5.5);
+        y += 13;
+      }
+
+      function agregarTexto(texto, size = 10, bold = false) {
+        doc.setFont("helvetica", bold ? "bold" : "normal");
+        doc.setFontSize(size);
+        doc.setTextColor(0, 0, 0);
+
+        const lineas = doc.splitTextToSize(texto, maxWidth);
+
+        lineas.forEach(linea => {
+          verificarPagina(8);
+          doc.text(linea, marginLeft, y);
+          y += 6;
+        });
+      }
+
+      function agregarLista(lista) {
+        if (lista.length === 0) {
+          agregarTexto("Ninguna", 10, false);
+          return;
+        }
+
+        lista.forEach(item => {
+          agregarTexto("• " + item, 10, false);
+        });
+      }
+
+      textoCentrado("Escuela Secundaria General", y, 15, [0, 59, 142], true);
+      y += 8;
+      textoCentrado("José María Mata", y, 17, [0, 59, 142], true);
+      y += 9;
+      textoCentrado("Control de Intendencia", y, 15, [217, 4, 41], true);
+      y += 7;
+
+      doc.setDrawColor(217, 4, 41);
+      doc.setLineWidth(1);
+      doc.line(marginLeft, y, pageWidth - marginRight, y);
+      y += 10;
+
+      textoCentrado("Reporte diario de aseo", y, 13, [0, 0, 0], true);
+      y += 12;
+
+      agregarTituloSeccion("Datos del reporte");
+      agregarTexto("Fecha: " + reporte.fecha, 10, true);
+      agregarTexto("Hora: " + reporte.hora, 10, true);
+      agregarTexto("Responsable: " + reporte.nombre, 10, true);
+      agregarTexto("Turno: " + reporte.turno, 10, true);
+
+      agregarTituloSeccion("Áreas donde se realizó el aseo");
+      agregarLista(reporte.areasAseadas);
+
+      agregarTituloSeccion("Áreas donde no se realizó el aseo");
+      agregarLista(reporte.areasNoAseadas);
+
+      agregarTituloSeccion("Observaciones por área");
+      if (reporte.observacionesPorArea.length === 0) {
+        agregarTexto("Sin observaciones por área.", 10, false);
+      } else {
+        reporte.observacionesPorArea.forEach(item => {
+          agregarTexto("• " + item.area + ": " + item.observacion, 10, false);
+        });
+      }
+
+      agregarTituloSeccion("Observaciones generales");
+      agregarTexto(reporte.observacionesGenerales || "Sin observaciones generales.", 10, false);
+
+      if (y > pageHeight - 55) {
+        doc.addPage();
+        y = pageHeight - 55;
+      } else {
+        y = pageHeight - 45;
+      }
+
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(11);
+      doc.setTextColor(0, 0, 0);
+      doc.text("Atentamente", pageWidth / 2, y, { align: "center" });
+
+      y += 18;
+      doc.line(pageWidth / 2 - 40, y, pageWidth / 2 + 40, y);
+
+      y += 6;
+      doc.setFont("helvetica", "bold");
+      doc.text(reporte.nombre, pageWidth / 2, y, { align: "center" });
+
+      const nombreArchivo = "Reporte_Intendencia_" +
+        reporte.nombre.replace(/\s+/g, "_") + "_" +
+        reporte.fecha.replace(/\//g, "-") + ".pdf";
+
+      doc.save(nombreArchivo);
+    }
+
+    function cerrarSesion() {
+      responsableActual = null;
+      document.getElementById("claveAcceso").value = "";
+      document.getElementById("observaciones").value = "";
+      volverInicio();
+    }
+  </script>
+
+</body>
+</html>
